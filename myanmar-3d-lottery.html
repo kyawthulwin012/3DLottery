@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>မြန်မာ ၃ လုံးထီ (3D) - Firebase DB</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+    .brand-logo {
+      font-weight: 800;
+      font-size: 18px;
+      background: #f59e0b;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .meta-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-open { background: #dcfce7; color: #166534; }
+    .badge-lock { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+
+    .container { max-width: 1280px; margin: 14px auto; padding: 0 14px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #475569; }
+    button.success { background: #16a34a; }
+    button.danger { background: #dc2626; }
+    button.warn { background: #d97706; color: #0f172a; }
+    button.outline {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .bet-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .r-check {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .r-check input { width: auto; }
+
+    .closed-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .closed-chip {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .over-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .over-item {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.num-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 820px;
+    }
+    table.num-grid th, table.num-grid td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.num-grid th { background: #1e293b; color: #ffffff; text-align: center; }
+    .cell-closed { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .cell-over { background: #fef08a; color: #854d0e; font-weight: 700; }
+    .cell-active { background: #eff6ff; font-weight: 600; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px;
+      text-align: left;
+    }
+    table.data-table th { background: #f8fafc; font-weight: 700; }
+
+    .voucher-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: pre-line;
+    }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab-btn.active { background: #0f172a; color: #ffffff; }
+    .sql-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      .no-print { display: none !important; }
+      body { background: #ffffff; padding: 0; }
+      .print-page { page-break-after: always; }
+      .print-page:last-child { page-break-after: auto; }
+      table.num-grid { min-width: 0; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar no-print">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="logo3d" class="brand-logo" onclick="handleLogoTap()">3D</span>
+      <span class="brand-title">မြန်မာ ၃ လုံးထီ (3D) - Firebase DB</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="dbStatusBadge" class="badge badge-warn">Local Mode</span>
+      <span id="modeBadge" class="badge badge-info">ထိုးသားစနစ်</span>
+      <button id="exitAdminBtn" class="danger" style="display:none; padding:6px 10px;" onclick="exitAdminMode()">Admin ထွက်မည်</button>
+    </div>
+  </div>
+
+  <div class="meta-bar no-print">
+    <div>
+      <strong>ပွဲစဉ်:</strong> <span id="roundLabel">Round-1</span> |
+      <strong>ထွက်ရက်:</strong> <span id="drawDateLabel">-</span> |
+      <strong>ဘရိတ်:</strong> <span id="breakLimitLabel">50,000</span>
+    </div>
+    <div>
+      <button class="outline" style="padding:3px 8px; font-size:12px;" onclick="syncFromCloud(true)">Sync</button>
+      <strong>ပိတ်ချိန်ကျန်:</strong> <span id="countdownLabel">00:00:00</span>
+      <span id="lockBadge" class="badge badge-open">ဖွင့်ထားသည်</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="globalAlert" class="alert" style="display:none;"></div>
+
+    <!-- PLAYER SECTION -->
+    <div id="playerSection">
+      <div id="playerLoginCard" class="card" style="max-width:440px; margin:16px auto;">
+        <div class="card-title">ထိုးသား Login ဝင်ရန်</div>
+        <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+          ဒိုင်မှ ဖွင့်ပေးထားသော ဖုန်းနံပါတ် (09...) နှင့် Password ဖြင့် ဝင်ရောက်ပါ။
+        </p>
+        <div style="margin-bottom:10px;">
+          <label>ဖုန်းနံပါတ်</label>
+          <input id="pLoginPhone" type="text" placeholder="09xxxxxxxxx" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Password</label>
+          <input id="pLoginPass" type="password" placeholder="Password" />
+        </div>
+        <button class="success" style="width:100%;" onclick="playerLogin()">Login ဝင်မည်</button>
+      </div>
+
+      <div id="playerMainPanel" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <div>
+              ထိုးသား: <span id="pNameDisp">-</span> (<span id="pPhoneDisp">-</span>)
+            </div>
+            <button class="outline" onclick="playerLogout()">ထွက်မည်</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>ပိတ်ကွက် ဂဏန်းများ (ထိုး၍မရပါ)</label>
+            <div id="playerClosedList" class="closed-tags"></div>
+          </div>
+
+          <div class="card-title" style="margin-top:10px;">
+            <span>ဂဏန်းထိုးရန်</span>
+            <button class="outline" onclick="addBetRow()">+ ဂဏန်းထပ်ထည့်</button>
+          </div>
+
+          <div id="betRowsContainer"></div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+            <div style="font-size:15px; font-weight:800;">
+              စုစုပေါင်း ထိုးကြေး: <span id="playerBetTotal">0</span> ကျပ်
+            </div>
+            <button id="submitBetBtn" class="success" onclick="submitPlayerBet()">ဘောင်ချာ အတည်ပြုထိုးမည်</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ကျွန်ုပ်၏ ဘောင်ချာများ (Confirmed Vouchers)</div>
+          <div id="playerVouchersList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN SECTION -->
+    <div id="adminSection" style="display:none;">
+      <div class="card no-print">
+        <div class="card-title">
+          <span>ဒိုင် ထိန်းချုပ်ခန်း (Admin Panel)</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="secondary" onclick="exportPdfPages()">A4 နှစ်မျက်နှာ PDF ထုတ်မည်</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tabSendVoucher" onclick="switchAdminTab('tabSendVoucher', this)">ထိုးသားဆီ ဘောင်ချာပို့ရန်</button>
+          <button class="tab-btn outline" data-tab="tabPlayers" onclick="switchAdminTab('tabPlayers', this)">ထိုးသားအကောင့်များ</button>
+          <button class="tab-btn outline" data-tab="tabClosed" onclick="switchAdminTab('tabClosed', this)">ပိတ်ကွက်စီမံရန်</button>
+          <button class="tab-btn outline" data-tab="tabVouchers" onclick="switchAdminTab('tabVouchers', this)">ဘောင်ချာစာရင်း</button>
+          <button class="tab-btn outline" data-tab="tabSettings" onclick="switchAdminTab('tabSettings', this)">ဆက်တင် / ပွဲသစ်</button>
+          <button class="tab-btn outline" data-tab="tabCloudDb" onclick="switchAdminTab('tabCloudDb', this)">Online DB (Firebase)</button>
+        </div>
+
+        <!-- TAB 1: SEND VOUCHER TO SELECTED PLAYER -->
+        <div id="tabSendVoucher" class="admin-tab">
+          <div class="grid-2">
+            <div>
+              <label>ပို့ပေးမည့် ထိုးသား ရွေးချယ်ပါ</label>
+              <select id="adminTargetPlayer"></select>
+              <div style="margin-top:10px;">
+                <label>ဂဏန်းများ (တစ်ကြောင်းလျှင် ဂဏန်း ငွေပမာဏ သို့မဟုတ် R ဖြင့် ထည့်ပါ - ဥပမာ 123 5000 သို့မဟုတ် 123R 2000)</label>
+                <textarea id="adminQuickLines" rows="6" placeholder="123 5000&#10;456R 2000&#10;789 10000"></textarea>
+              </div>
+              <div style="margin-top:8px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:500;">
+                  <input id="adminIgnoreClosed" type="checkbox" style="width:auto;" />
+                  ဒိုင်ဘက်မှ ပိတ်ကွက်ကို ကျော်၍ ထည့်သွင်းခွင့်ပြုမည် (ဘရိတ်သတ်မှတ်ချက် ကျော်လျှင်မူ မရပါ)
+                </label>
+              </div>
+              <div style="margin-top:10px;">
+                <button class="success" onclick="adminSendVoucher()">ရွေးချယ်ထားသော ထိုးသားဆီ ဘောင်ချာ တိုက်ရိုက်ပို့မည်</button>
+              </div>
+            </div>
+            <div>
+              <label>လက်ရှိ ဘရိတ်ကျော် ငွေပိုနေသည့် ဂဏန်းများ</label>
+              <div id="overBreakList" class="over-list" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PLAYERS -->
+        <div id="tabPlayers" class="admin-tab" style="display:none;">
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label>ထိုးသား အမည်</label>
+              <input id="newPName" type="text" placeholder="ဥပမာ - ကိုမောင်မောင်" />
+            </div>
+            <div>
+              <label>ဖုန်းနံပါတ် (09...)</label>
+              <input id="newPPhone" type="text" placeholder="09xxxxxxxxx" />
+            </div>
+            <div>
+              <label>Password</label>
+              <input id="newPPass" type="text" placeholder="Password" />
+            </div>
+          </div>
+          <button class="success" style="margin-bottom:12px;" onclick="savePlayerAccount()">ထိုးသားအကောင့် ဖွင့်/သိမ်းမည်</button>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>အမည်</th>
+                  <th>ဖုန်းနံပါတ်</th>
+                  <th>Password</th>
+                  <th>အခြေအနေ</th>
+                  <th>လုပ်ဆောင်ချက်</th>
+                </tr>
+              </thead>
+              <tbody id="adminPlayersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: CLOSED NUMBERS -->
+        <div id="tabClosed" class="admin-tab" style="display:none;">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label>ပိတ်ကွက် ဂဏန်းများ (ကော်မာ/Space/Line ခွဲ၍ ထည့်နိုင်သည်)</label>
+              <input id="closedInputNums" type="text" placeholder="ဥပမာ - 123, 456, 789" />
+            </div>
+            <div>
+              <label>မှတ်ချက်</label>
+              <input id="closedInputReason" type="text" value="ပိတ်ကွက်" />
+            </div>
+          </div>
+          <button class="danger" onclick="addClosedNumbers()">ပိတ်ကွက် ထည့်မည်</button>
+          <div id="adminClosedChips" class="closed-tags" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- TAB 4: VOUCHERS -->
+        <div id="tabVouchers" class="admin-tab" style="display:none;">
+          <div style="margin-bottom:10px; max-width:300px;">
+            <input id="voucherFilterInput" type="text" placeholder="ဖုန်းနံပါတ် သို့မဟုတ် ဘောင်ချာနံပါတ် ရှာရန်" oninput="renderAdminVouchers()" />
+          </div>
+          <div id="adminVouchersList"></div>
+        </div>
+
+        <!-- TAB 5: SETTINGS & NEW ROUND -->
+        <div id="tabSettings" class="admin-tab" style="display:none;">
+          <div class="grid-3">
+            <div>
+              <label>ဘရိတ် ကန့်သတ်ချက် (ကျပ်)</label>
+              <input id="setBreakLimit" type="number" min="0" step="100" />
+            </div>
+            <div>
+              <label>ထီဖွင့်မည့် ရက်စွဲ</label>
+              <input id="setDrawDate" type="date" />
+            </div>
+            <div>
+              <label>ဖြတ်ချိန် (HH:MM)</label>
+              <input id="setCutoffTime" type="text" placeholder="12:30" />
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+            <button onclick="saveSettings()">ဆက်တင် သိမ်းမည်</button>
+            <button class="warn" onclick="toggleManualLock()">ထီပိတ်/ဖွင့် ပြောင်းမည်</button>
+            <button class="danger" onclick="startNewRound()">ပွဲစဉ်သစ် စတင်မည် (New Round)</button>
+          </div>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0; max-width:340px;">
+            <label>Admin Password အသစ်ပြောင်းရန်</label>
+            <input id="setNewAdminPass" type="password" placeholder="New Admin Password" style="margin-bottom:8px;" />
+            <button class="secondary" onclick="changeAdminPassword()">Password ပြောင်းမည်</button>
+          </div>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <label>ပွဲဟောင်း မှတ်တမ်းများ (Past Rounds)</label>
+            <div id="pastRoundsList" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 6: FIREBASE ONLINE DB -->
+        <div id="tabCloudDb" class="admin-tab" style="display:none;">
+          <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+            Firebase Realtime Database URL ကို ထည့်သွင်းပြီး Online Database ချိတ်ဆက်နိုင်ပါသည်။ (ဥပမာ: <code>https://dlottery-affff-default-rtdb.firebaseio.com</code>)
+          </p>
+          <div style="margin-bottom:12px;">
+            <label>Firebase Realtime Database URL</label>
+            <input id="fbUrlInput" type="text" placeholder="https://xxxx-default-rtdb.firebaseio.com" />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <button class="success" onclick="saveFirebaseConfig()">ချိတ်ဆက်ပြီး သိမ်းမည်</button>
+            <button class="outline" onclick="syncFromCloud(true)">Cloud မှ Data ဆွဲမည်</button>
+            <button class="warn" onclick="pushLocalToCloud()">Local Data ကို Cloud သို့ တင်မည်</button>
+            <button class="danger" onclick="clearFirebaseConfig()">Online DB ဖြုတ်မည်</button>
+          </div>
+
+          <label>Firebase Console -> Realtime Database -> Rules ထဲ ထည့်ရန်</label>
+          <div class="sql-box">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</div>
+        </div>
+      </div>
+
+      <!-- 000-999 TABLE FOR PRINT / ADMIN -->
+      <div class="card">
+        <div class="card-title">
+          <span>000–999 ဂဏန်းစာရင်း (ဂဏန်း-ငွေ ၁၀ ကော်လံ)</span>
+        </div>
+        <div id="printPage1" class="print-page">
+          <div style="font-size:13px; font-weight:700; margin-bottom:6px;">အပိုင်း (၁) : 000 – 499</div>
+          <div class="table-wrap">
+            <table id="grid000_499" class="num-grid"></table>
+          </div>
+        </div>
+        <div id="printPage2" class="print-page" style="margin-top:16px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:6px;">အပိုင်း (၂) : 500 – 999</div>
+          <div class="table-wrap">
+            <table id="grid500_999" class="num-grid"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title">Admin ဝင်ရောက်ရန်</div>
+      <label>Admin Password</label>
+      <input id="adminPassInput" type="password" placeholder="Password ရိုက်ထည့်ပါ" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="outline" onclick="closeAdminModal()">ပိတ်မည်</button>
+        <button onclick="submitAdminLogin()">ဝင်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "myanmar_3d_lottery_v1";
+    const FB_CONFIG_KEY = "myanmar_3d_firebase_cfg_v1";
+    const DEFAULT_FB_URL = "https://dlottery-affff-default-rtdb.firebaseio.com";
+    const DEFAULT_ADMIN_PASS = "kyawzinlovely01";
+    const DEFAULT_BREAK_LIMIT = 50000;
+
+    function loadFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        if (!raw) return { dbUrl: DEFAULT_FB_URL };
+        const p = JSON.parse(raw);
+        const cleaned = String(p.dbUrl || "").trim().replace(/\/+$/, "");
+        return { dbUrl: cleaned || DEFAULT_FB_URL };
+      } catch (e) {
+        return { dbUrl: DEFAULT_FB_URL };
+      }
+    }
+
+    function saveFirebaseConfig() {
+      const dbUrl = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      if (!dbUrl || !dbUrl.startsWith("https://")) {
+        showAlert("မှန်ကန်သော Firebase Realtime Database URL (https://...) ထည့်သွင်းပါ။", true);
+        return;
+      }
+      STATE.fbCfg = { dbUrl };
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(STATE.fbCfg));
+      updateDbBadge();
+      syncFromCloud(true);
+    }
+
+    function clearFirebaseConfig() {
+      STATE.fbCfg = { dbUrl: "" };
+      localStorage.setItem(FB_CONFIG_KEY, JSON.stringify({ dbUrl: "" }));
+      document.getElementById("fbUrlInput").value = "";
+      updateDbBadge();
+      showAlert("Online DB ချိတ်ဆက်မှု ဖြုတ်လိုက်ပါပြီ (Local Mode)။");
+    }
+
+    function isCloudEnabled() {
+      return Boolean(STATE.fbCfg && STATE.fbCfg.dbUrl);
+    }
+
+    function updateDbBadge() {
+      const badge = document.getElementById("dbStatusBadge");
+      if (isCloudEnabled()) {
+        badge.textContent = "Firebase DB";
+        badge.className = "badge badge-open";
+      } else {
+        badge.textContent = "Local Mode";
+        badge.className = "badge badge-warn";
+      }
+    }
+
+    async function pushCloudState(db) {
+      if (!isCloudEnabled()) return false;
+      const endpoint = `${STATE.fbCfg.dbUrl}/lottery_3d/main_state.json`;
+      const res = await fetch(endpoint, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload: db,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`Firebase Save Error (${res.status}): ${errTxt}`);
+      }
+      return true;
+    }
+
+    async function pullCloudState() {
+      if (!isCloudEnabled()) return null;
+      const endpoint = `${STATE.fbCfg.dbUrl}/lottery_3d/main_state.json`;
+      const res = await fetch(endpoint, { method: "GET" });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`Firebase Load Error (${res.status}): ${errTxt}`);
+      }
+      const data = await res.json();
+      if (data && data.payload) {
+        return Object.assign({}, getDefaultStore(), data.payload);
+      }
+      return null;
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      if (!isCloudEnabled()) return;
+      try {
+        const remoteDb = await pullCloudState();
+        if (remoteDb) {
+          STATE.db = remoteDb;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.db));
+          refreshAll();
+          if (showMsg) showAlert("Firebase Database မှ Data နောက်ဆုံးအခြေအနေ ဆွဲယူပြီးပါပြီ။");
+        } else if (showMsg) {
+          showAlert("Firebase ထဲတွင် Data မရှိသေးပါ။ Local Data ကို တင်နိုင်ပါသည်။");
+        }
+      } catch (err) {
+        if (showMsg) showAlert(err.message, true);
+      }
+    }
+
+    async function pushLocalToCloud() {
+      if (!isCloudEnabled()) {
+        showAlert("Firebase Database URL အရင်ထည့်သွင်းပါ။", true);
+        return;
+      }
+      try {
+        await pushCloudState(STATE.db);
+        showAlert("Local Data များကို Firebase Database သို့ တင်ပြီးပါပြီ။");
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function getDefaultStore() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        adminPassword: DEFAULT_ADMIN_PASS,
+        breakLimit: DEFAULT_BREAK_LIMIT,
+        currentRound: 1,
+        drawDate: today,
+        cutoffTime: "12:30",
+        manualLock: false,
+        players: [],
+        closedNumbers: [],
+        vouchers: []
+      };
+    }
+
+    function loadStore() {
+      const fallback = getDefaultStore();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, fallback, parsed);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStore(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (isCloudEnabled()) {
+        pushCloudState(db).catch((err) => {
+          showAlert("Firebase Sync မအောင်မြင်ပါ - " + err.message, true);
+        });
+      }
+    }
+
+    const STATE = {
+      db: loadStore(),
+      fbCfg: loadFirebaseConfig(),
+      isAdmin: false,
+      playerSession: null,
+      logoTaps: 0,
+      logoTimer: null
+    };
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById("globalAlert");
+      el.textContent = msg;
+      el.className = "alert " + (isError ? "alert-err" : "alert-ok");
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function permutations3d(numStr) {
+      if (!/^\d{3}$/.test(numStr)) return [];
+      const c = numStr.split("");
+      const set = new Set();
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          if (j === i) continue;
+          for (let k = 0; k < 3; k++) {
+            if (k === i || k === j) continue;
+            set.add(`${c[i]}${c[j]}${c[k]}`);
+          }
+        }
+      }
+      return Array.from(set).sort();
+    }
+
+    function isPastCutoff(cutoffStr) {
+      try {
+        const parts = String(cutoffStr || "12:30").split(":");
+        const hh = parseInt(parts[0] || "12", 10);
+        const mm = parseInt(parts[1] || "30", 10);
+        const now = new Date();
+        const cutoff = new Date(now);
+        cutoff.setHours(hh, mm, 0, 0);
+        return now >= cutoff;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function computeRoundTotals(db, roundNo) {
+      const totals = {};
+      for (let i = 0; i < 1000; i++) {
+        totals[String(i).padStart(3, "0")] = 0;
+      }
+      (db.vouchers || []).forEach((v) => {
+        if (Number(v.round_no) === Number(roundNo) && v.status !== "VOID") {
+          (v.items || []).forEach((it) => {
+            const num = String(it.number || "").padStart(3, "0");
+            const amt = parseInt(it.amount || 0, 10);
+            if (Object.prototype.hasOwnProperty.call(totals, num) && amt > 0) {
+              totals[num] += amt;
+            }
+          });
+        }
+      });
+      return totals;
+    }
+
+    function handleLogoTap() {
+      STATE.logoTaps += 1;
+      clearTimeout(STATE.logoTimer);
+      STATE.logoTimer = setTimeout(() => { STATE.logoTaps = 0; }, 3000);
+      if (STATE.logoTaps >= 7) {
+        STATE.logoTaps = 0;
+        openAdminModal();
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminModal").classList.add("show");
+      document.getElementById("adminPassInput").focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("show");
+    }
+
+    function submitAdminLogin() {
+      const pass = document.getElementById("adminPassInput").value.trim();
+      if (!pass || pass !== STATE.db.adminPassword) {
+        showAlert("Admin Password မှားယွင်းနေပါသည်။", true);
+        return;
+      }
+      STATE.isAdmin = true;
+      sessionStorage.setItem("admin_auth_3d", "1");
+      closeAdminModal();
+      applyModeVisibility();
+      refreshAll();
+      showAlert("Admin ထိန်းချုပ်ခန်းသို့ ဝင်ရောက်ပြီးပါပြီ။");
+    }
+
+    function exitAdminMode() {
+      STATE.isAdmin = false;
+      sessionStorage.removeItem("admin_auth_3d");
+      applyModeVisibility();
+      refreshAll();
+    }
+
+    function applyModeVisibility() {
+      if (STATE.isAdmin) {
+        document.getElementById("playerSection").style.display = "none";
+        document.getElementById("adminSection").style.display = "block";
+        document.getElementById("exitAdminBtn").style.display = "inline-block";
+        document.getElementById("modeBadge").textContent = "Admin စနစ်";
+      } else {
+        document.getElementById("adminSection").style.display = "none";
+        document.getElementById("playerSection").style.display = "block";
+        document.getElementById("exitAdminBtn").style.display = "none";
+        document.getElementById("modeBadge").textContent = "ထိုးသားစနစ်";
+      }
+    }
+
+    function addBetRow(numVal = "", isR = false, amtVal = "") {
+      const container = document.getElementById("betRowsContainer");
+      const row = document.createElement("div");
+      row.className = "bet-row";
+      row.innerHTML = `
+        <input type="text" class="b-num" maxlength="3" placeholder="ဂဏန်း (000-999)" value="${numVal}" oninput="recalcPlayerTotal()" />
+        <label class="r-check"><input type="checkbox" class="b-r" ${isR ? "checked" : ""} onchange="recalcPlayerTotal()" /> R</label>
+        <input type="number" class="b-amt" min="100" step="100" placeholder="ငွေပမာဏ" value="${amtVal}" oninput="recalcPlayerTotal()" />
+        <button type="button" class="danger" onclick="this.parentElement.remove(); recalcPlayerTotal();">✕</button>
+      `;
+      container.appendChild(row);
+      recalcPlayerTotal();
+    }
+
+    function recalcPlayerTotal() {
+      let total = 0;
+      document.querySelectorAll("#betRowsContainer .bet-row").forEach((row) => {
+        const num = row.querySelector(".b-num").value.trim();
+        const isR = row.querySelector(".b-r").checked;
+        const amt = parseInt(row.querySelector(".b-amt").value || "0", 10);
+        if (/^\d{3}$/.test(num) && amt > 0) {
+          const mult = isR ? permutations3d(num).length : 1;
+          total += amt * mult;
+        }
+      });
+      document.getElementById("playerBetTotal").textContent = fmtNum(total);
+    }
+
+    async function playerLogin() {
+      if (isCloudEnabled()) {
+        await syncFromCloud(false);
+      }
+      const phone = document.getElementById("pLoginPhone").value.trim();
+      const password = document.getElementById("pLoginPass").value.trim();
+      const player = (STATE.db.players || []).find((p) => p.phone === phone && p.password === password);
+      if (!player) {
+        showAlert("ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။", true);
+        return;
+      }
+      if (player.active === false) {
+        showAlert("ဤထိုးသားအကောင့်ကို ပိတ်ထားပါသည်။", true);
+        return;
+      }
+      STATE.playerSession = { phone: player.phone, name: player.name };
+      sessionStorage.setItem("player_sess_3d", JSON.stringify(STATE.playerSession));
+      renderPlayerLoggedIn();
+      refreshAll();
+    }
+
+    function playerLogout() {
+      STATE.playerSession = null;
+      sessionStorage.removeItem("player_sess_3d");
+      document.getElementById("playerLoginCard").style.display = "block";
+      document.getElementById("playerMainPanel").style.display = "none";
+    }
+
+    function renderPlayerLoggedIn() {
+      if (!STATE.playerSession) return;
+      document.getElementById("playerLoginCard").style.display = "none";
+      document.getElementById("playerMainPanel").style.display = "block";
+      document.getElementById("pNameDisp").textContent = STATE.playerSession.name;
+      document.getElementById("pPhoneDisp").textContent = STATE.playerSession.phone;
+      if (document.querySelectorAll("#betRowsContainer .bet-row").length === 0) {
+        addBetRow();
+      }
+    }
+
+    function validateAndExpandLines(db, rawLines, ignoreClosed) {
+      const closedSet = new Set(ignoreClosed ? [] : (db.closedNumbers || []).map((c) => c.number));
+      const expanded = {};
+
+      for (const line of rawLines) {
+        const numRaw = String(line.number || "").trim();
+        const isR = Boolean(line.is_r);
+        const amt = parseInt(line.amount || 0, 10);
+        if (!/^\d{3}$/.test(numRaw) || isNaN(amt) || amt <= 0) {
+          return { ok: false, message: `ဂဏန်း သို့မဟုတ် ငွေပမာဏ မမှန်ကန်ပါ (${numRaw})။` };
+        }
+        const targets = isR ? permutations3d(numRaw) : [numRaw.padStart(3, "0")];
+        targets.forEach((t) => {
+          expanded[t] = (expanded[t] || 0) + amt;
+        });
+      }
+
+      const nums = Object.keys(expanded).sort();
+      if (!nums.length) {
+        return { ok: false, message: "ထိုးမည့် ဂဏန်းစာရင်း ထည့်သွင်းပါ။" };
+      }
+
+      const blockedClosed = nums.filter((n) => closedSet.has(n));
+      if (blockedClosed.length) {
+        return {
+          ok: false,
+          message: `ပိတ်ကွက်ဂဏန်းများ ပါဝင်နေသောကြောင့် ထိုး၍မရပါ - ${blockedClosed.join(", ")}`
+        };
+      }
+
+      const totals = computeRoundTotals(db, db.currentRound);
+      const breakLimit = Number(db.breakLimit || DEFAULT_BREAK_LIMIT);
+      const overIssues = [];
+
+      nums.forEach((n) => {
+        const curAmt = totals[n] || 0;
+        const addAmt = expanded[n];
+        if (curAmt + addAmt > breakLimit) {
+          const remain = Math.max(0, breakLimit - curAmt);
+          overIssues.push(`${n} (လက်ရှိ ${fmtNum(curAmt)} / ထပ်ထည့် ${fmtNum(addAmt)} -> ဘရိတ် ${fmtNum(breakLimit)} ကျော်၊ ကျန် ${fmtNum(remain)})`);
+        }
+      });
+
+      if (overIssues.length) {
+        return {
+          ok: false,
+          message: "ဘရိတ်သတ်မှတ်ချက် ကျော်လွန်နေသောကြောင့် ထိုး၍မရပါ -\n" + overIssues.join("\n")
+        };
+      }
+
+      const items = nums.map((n) => ({ number: n, amount: expanded[n] }));
+      const totalAmount = items.reduce((s, it) => s + it.amount, 0);
+      return { ok: true, items, totalAmount };
+    }
+
+    async function submitPlayerBet() {
+      if (!STATE.playerSession) return;
+      if (isCloudEnabled()) {
+        await syncFromCloud(false);
+      }
+      const db = STATE.db;
+      if (db.manualLock || isPastCutoff(db.cutoffTime)) {
+        showAlert("ထီပိတ်ချိန် ကျော်လွန်သွားပြီဖြစ်၍ (သို့မဟုတ် ပိတ်ထား၍) ထိုးခွင့်မရှိပါ။", true);
+        return;
+      }
+
+      const lines = [];
+      document.querySelectorAll("#betRowsContainer .bet-row").forEach((row) => {
+        const number = row.querySelector(".b-num").value.trim();
+        const is_r = row.querySelector(".b-r").checked;
+        const amount = parseInt(row.querySelector(".b-amt").value || "0", 10);
+        if (number || amount) {
+          lines.push({ number, is_r, amount });
+        }
+      });
+
+      const check = validateAndExpandLines(db, lines, false);
+      if (!check.ok) {
+        showAlert(check.message, true);
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString();
+      const code = `3D-R${db.currentRound}-${String(Date.now()).slice(-6)}`;
+      db.vouchers.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        voucher_code: code,
+        round_no: db.currentRound,
+        player_phone: STATE.playerSession.phone,
+        player_name: STATE.playerSession.name,
+        source: "PLAYER",
+        items: check.items,
+        total_amount: check.totalAmount,
+        status: "CONFIRMED",
+        created_at: nowStr
+      });
+      saveStore(db);
+
+      document.getElementById("betRowsContainer").innerHTML = "";
+      addBetRow();
+      refreshAll();
+      showAlert("ဘောင်ချာ အတည်ပြုပြီး ဖြစ်ပါသည်။");
+    }
+
+    function parseQuickLines(text) {
+      const lines = [];
+      const rawLines = String(text || "").split(/\r?\n/);
+      for (const raw of rawLines) {
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        const parts = trimmed.split(/[\s,:-]+/).filter(Boolean);
+        if (parts.length < 2) continue;
+        let numPart = parts[0].toUpperCase();
+        const amt = parseInt(parts[1], 10);
+        const is_r = numPart.endsWith("R");
+        if (is_r) numPart = numPart.slice(0, -1);
+        lines.push({ number: numPart, is_r, amount: amt });
+      }
+      return lines;
+    }
+
+    async function adminSendVoucher() {
+      if (isCloudEnabled()) {
+        await syncFromCloud(false);
+      }
+      const phone = document.getElementById("adminTargetPlayer").value;
+      const player = (STATE.db.players || []).find((p) => p.phone === phone);
+      if (!player) {
+        showAlert("ထိုးသားအကောင့် အရင်ရွေးချယ်ပါ။", true);
+        return;
+      }
+      const lines = parseQuickLines(document.getElementById("adminQuickLines").value);
+      const ignoreClosed = document.getElementById("adminIgnoreClosed").checked;
+
+      const check = validateAndExpandLines(STATE.db, lines, ignoreClosed);
+      if (!check.ok) {
+        showAlert(check.message, true);
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString();
+      const code = `3D-A${STATE.db.currentRound}-${String(Date.now()).slice(-6)}`;
+      STATE.db.vouchers.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        voucher_code: code,
+        round_no: STATE.db.currentRound,
+        player_phone: player.phone,
+        player_name: player.name,
+        source: "ADMIN",
+        items: check.items,
+        total_amount: check.totalAmount,
+        status: "CONFIRMED",
+        created_at: nowStr
+      });
+      saveStore(STATE.db);
+
+      document.getElementById("adminQuickLines").value = "";
+      refreshAll();
+      showAlert(`ထိုးသား ${player.name} (${player.phone}) အကောင့်သို့ ဘောင်ချာ ${code} တိုက်ရိုက်ပို့ပြီးပါပြီ။`);
+    }
+
+    function savePlayerAccount() {
+      const name = document.getElementById("newPName").value.trim();
+      const phone = document.getElementById("newPPhone").value.trim();
+      const password = document.getElementById("newPPass").value.trim();
+      if (!phone || !password) {
+        showAlert("ထိုးသား ဖုန်းနံပါတ်နှင့် Password ထည့်သွင်းပါ။", true);
+        return;
+      }
+      const idx = STATE.db.players.findIndex((p) => p.phone === phone);
+      const record = { phone, name: name || phone, password, active: true };
+      if (idx >= 0) STATE.db.players[idx] = record;
+      else STATE.db.players.push(record);
+      saveStore(STATE.db);
+
+      document.getElementById("newPName").value = "";
+      document.getElementById("newPPhone").value = "";
+      document.getElementById("newPPass").value = "";
+      refreshAll();
+      showAlert("ထိုးသားအကောင့် သိမ်းဆည်းပြီးပါပြီ။");
+    }
+
+    function deletePlayer(phone) {
+      STATE.db.players = (STATE.db.players || []).filter((p) => p.phone !== phone);
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert("ထိုးသားအကောင့် ဖျက်ပြီးပါပြီ။");
+    }
+
+    function addClosedNumbers() {
+      const raw = document.getElementById("closedInputNums").value.trim();
+      const reason = document.getElementById("closedInputReason").value.trim() || "ပိတ်ကွက်";
+      const tokens = raw.split(/[\s,\n]+/).map((t) => t.trim()).filter(Boolean);
+      const added = [];
+
+      tokens.forEach((t) => {
+        if (/^\d{1,3}$/.test(t)) {
+          const num = t.padStart(3, "0");
+          const exists = STATE.db.closedNumbers.some((c) => c.number === num);
+          if (!exists) {
+            STATE.db.closedNumbers.push({ number: num, reason });
+          }
+          added.push(num);
+        }
+      });
+
+      if (!added.length) {
+        showAlert("မှန်ကန်သော ၃ လုံးဂဏန်း ထည့်သွင်းပါ။", true);
+        return;
+      }
+      STATE.db.closedNumbers.sort((a, b) => a.number.localeCompare(b.number));
+      saveStore(STATE.db);
+      document.getElementById("closedInputNums").value = "";
+      refreshAll();
+      showAlert("ပိတ်ကွက် ထည့်ပြီးပါပြီ - " + added.join(", "));
+    }
+
+    function removeClosedNumber(num) {
+      STATE.db.closedNumbers = (STATE.db.closedNumbers || []).filter((c) => c.number !== num);
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert(`${num} ပိတ်ကွက် ပယ်ဖျက်ပြီးပါပြီ။`);
+    }
+
+    function toggleVoucherStatus(id, nextStatus) {
+      const v = (STATE.db.vouchers || []).find((item) => item.id === id);
+      if (!v) return;
+      v.status = nextStatus;
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert("ဘောင်ချာ အခြေအနေ ပြောင်းပြီးပါပြီ။");
+    }
+
+    function saveSettings() {
+      const bl = parseInt(document.getElementById("setBreakLimit").value || String(DEFAULT_BREAK_LIMIT), 10);
+      const drawDate = document.getElementById("setDrawDate").value;
+      const cutoffTime = document.getElementById("setCutoffTime").value.trim() || "12:30";
+      STATE.db.breakLimit = isNaN(bl) || bl < 0 ? DEFAULT_BREAK_LIMIT : bl;
+      if (drawDate) STATE.db.drawDate = drawDate;
+      STATE.db.cutoffTime = cutoffTime;
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert("ဆက်တင်များ သိမ်းဆည်းပြီးပါပြီ။");
+    }
+
+    function toggleManualLock() {
+      STATE.db.manualLock = !STATE.db.manualLock;
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert(STATE.db.manualLock ? "ထီထိုးခွင့် ပိတ်ထားပါပြီ။" : "ထီထိုးခွင့် ပြန်ဖွင့်ထားပါပြီ။");
+    }
+
+    function startNewRound() {
+      const nextRound = Number(STATE.db.currentRound || 1) + 1;
+      const drawDate = document.getElementById("setDrawDate").value;
+      STATE.db.currentRound = nextRound;
+      STATE.db.manualLock = false;
+      if (drawDate) STATE.db.drawDate = drawDate;
+      saveStore(STATE.db);
+      refreshAll();
+      showAlert(`ပွဲစဉ်သစ် Round-${nextRound} စတင်ပြီးပါပြီ။`);
+    }
+
+    function changeAdminPassword() {
+      const np = document.getElementById("setNewAdminPass").value.trim();
+      if (!np) return;
+      STATE.db.adminPassword = np;
+      saveStore(STATE.db);
+      document.getElementById("setNewAdminPass").value = "";
+      showAlert("Admin Password ပြောင်းပြီးပါပြီ။");
+    }
+
+    function downloadRoundJson(roundNo) {
+      const totals = computeRoundTotals(STATE.db, roundNo);
+      const vouchers = (STATE.db.vouchers || []).filter((v) => Number(v.round_no) === Number(roundNo));
+      const payload = { round_no: roundNo, totals, vouchers };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `3d-round-${roundNo}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchAdminTab(tabId, btnEl) {
+      document.querySelectorAll(".admin-tab").forEach((t) => { t.style.display = "none"; });
+      document.getElementById(tabId).style.display = "block";
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.classList.add("outline");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("outline");
+        btnEl.classList.add("active");
+      }
+    }
+
+    function exportPdfPages() {
+      window.print();
+    }
+
+    function renderNumberBlocks(tableEl, startNum, endNum, totals, closedMap, breakLimit) {
+      const blocks = [];
+      for (let i = startNum; i <= endNum; i += 10) {
+        const blockRows = [];
+        for (let j = i; j < i + 10 && j <= endNum; j++) {
+          const code = String(j).padStart(3, "0");
+          const amt = totals[code] || 0;
+          const isClosed = Object.prototype.hasOwnProperty.call(closedMap, code);
+          const isOver = amt > breakLimit;
+          let cls = "";
+          if (isClosed) cls = "cell-closed";
+          else if (isOver) cls = "cell-over";
+          else if (amt > 0) cls = "cell-active";
+
+          const suffix = isClosed ? " [ပိတ်]" : "";
+          blockRows.push(`<div class="${cls}" style="padding:1px 2px;">${code}-${fmtNum(amt)}${suffix}</div>`);
+        }
+        blocks.push(blockRows);
+      }
+
+      let html = "<thead><tr>";
+      for (let c = 0; c < 10; c++) {
+        html += `<th>Column ${c + 1}</th>`;
+      }
+      html += "</tr></thead><tbody>";
+
+      for (let rowGroup = 0; rowGroup < blocks.length; rowGroup += 10) {
+        html += "<tr>";
+        for (let c = 0; c < 10; c++) {
+          const bIdx = rowGroup + c;
+          if (bIdx < blocks.length) {
+            html += `<td>${blocks[bIdx].join("")}</td>`;
+          } else {
+            html += "<td></td>";
+          }
+        }
+        html += "</tr>";
+      }
+      html += "</tbody>";
+      tableEl.innerHTML = html;
+    }
+
+    function renderPlayerVouchers() {
+      const box = document.getElementById("playerVouchersList");
+      if (!STATE.playerSession) return;
+      const list = (STATE.db.vouchers || []).filter(
+        (v) => Number(v.round_no) === Number(STATE.db.currentRound) && v.player_phone === STATE.playerSession.phone
+      );
+      if (!list.length) {
+        box.innerHTML = `<div style="color:#64748b; font-size:13px;">ဘောင်ချာ မရှိသေးပါ။</div>`;
+        return;
+      }
+      box.innerHTML = list.map((v) => {
+        const itemsText = (v.items || []).map((it) => `${it.number}:${fmtNum(it.amount)}`).join(", ");
+        const srcLabel = v.source === "ADMIN" ? "ဒိုင်မှ တိုက်ရိုက်ပို့ပေးသော ဘောင်ချာ" : "ထိုးသားဘောင်ချာ";
+        return `
+          <div class="voucher-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-weight:700;">
+              <span>${v.voucher_code} <span class="badge badge-open">${v.status}</span></span>
+              <span>စုစုပေါင်း: ${fmtNum(v.total_amount)} ကျပ်</span>
+            </div>
+            <div style="font-size:12px; color:#475569; margin:4px 0;">${srcLabel} • ${v.created_at}</div>
+            <div style="font-size:13px; font-weight:600;">${itemsText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminVouchers() {
+      const filter = (document.getElementById("voucherFilterInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("adminVouchersList");
+      const list = (STATE.db.vouchers || []).filter((v) => {
+        if (Number(v.round_no) !== Number(STATE.db.currentRound)) return false;
+        if (!filter) return true;
+        return (
+          String(v.player_phone).toLowerCase().includes(filter) ||
+          String(v.player_name).toLowerCase().includes(filter) ||
+          String(v.voucher_code).toLowerCase().includes(filter)
+        );
+      });
+      if (!list.length) {
+        box.innerHTML = `<div style="color:#64748b; font-size:13px;">ဘောင်ချာ မရှိပါ။</div>`;
+        return;
+      }
+      box.innerHTML = list.map((v) => {
+        const itemsText = (v.items || []).map((it) => `${it.number}:${fmtNum(it.amount)}`).join(", ");
+        const nextStatus = v.status === "VOID" ? "CONFIRMED" : "VOID";
+        const btnLabel = v.status === "VOID" ? "ပြန်အတည်ပြုမည်" : "ပယ်ဖျက်မည် (Void)";
+        return `
+          <div class="voucher-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-weight:700;">
+              <span>${v.voucher_code} • ${v.player_name} (${v.player_phone})</span>
+              <span>${fmtNum(v.total_amount)} ကျပ် [${v.status}]</span>
+            </div>
+            <div style="font-size:12px; color:#475569; margin:4px 0;">${v.source} • ${v.created_at}</div>
+            <div style="font-size:13px; margin-bottom:6px;">${itemsText}</div>
+            <button class="${v.status === 'VOID' ? 'success' : 'danger'}" style="padding:4px 10px;" onclick="toggleVoucherStatus(${v.id}, '${nextStatus}')">${btnLabel}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPastRounds() {
+      const box = document.getElementById("pastRoundsList");
+      const curRound = Number(STATE.db.currentRound || 1);
+      const roundNos = Array.from(new Set(
+        (STATE.db.vouchers || []).map((v) => Number(v.round_no)).filter((r) => r !== curRound)
+      )).sort((a, b) => b - a);
+
+      if (!roundNos.length) {
+        box.innerHTML = `<div style="font-size:13px; color:#64748b;">ပွဲဟောင်း မှတ်တမ်း မရှိသေးပါ။</div>`;
+        return;
+      }
+      box.innerHTML = roundNos.map((rno) => {
+        const rv = (STATE.db.vouchers || []).filter((v) => Number(v.round_no) === rno);
+        const sumAmt = rv.filter((v) => v.status !== "VOID").reduce((s, v) => s + Number(v.total_amount || 0), 0);
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
+            <span><strong>Round-${rno}</strong> • ဘောင်ချာ ${rv.length} စောင် • စုစုပေါင်း ${fmtNum(sumAmt)} ကျပ်</span>
+            <button class="outline" onclick="downloadRoundJson(${rno})">Round-${rno} ဖိုင်ထုတ်မည်</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCountdown() {
+      const cutoff = STATE.db.cutoffTime || "12:30";
+      const parts = cutoff.split(":");
+      const hh = parseInt(parts[0] || "12", 10);
+      const mm = parseInt(parts[1] || "30", 10);
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(hh, mm, 0, 0);
+      let diffMs = target - now;
+      if (diffMs < 0) diffMs = 0;
+
+      const totalSec = Math.floor(diffMs / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      document.getElementById("countdownLabel").textContent = `${h}:${m}:${s}`;
+    }
+
+    function refreshAll() {
+      const db = STATE.db;
+      const breakLimit = Number(db.breakLimit || DEFAULT_BREAK_LIMIT);
+      const locked = Boolean(db.manualLock) || isPastCutoff(db.cutoffTime);
+
+      document.getElementById("roundLabel").textContent = `Round-${db.currentRound}`;
+      document.getElementById("drawDateLabel").textContent = db.drawDate || "-";
+      document.getElementById("breakLimitLabel").textContent = fmtNum(breakLimit);
+
+      const lockBadge = document.getElementById("lockBadge");
+      if (locked) {
+        lockBadge.textContent = "ပိတ်ထားသည်";
+        lockBadge.className = "badge badge-lock";
+      } else {
+        lockBadge.textContent = "ဖွင့်ထားသည်";
+        lockBadge.className = "badge badge-open";
+      }
+
+      document.getElementById("setBreakLimit").value = breakLimit;
+      document.getElementById("setDrawDate").value = db.drawDate || "";
+      document.getElementById("setCutoffTime").value = db.cutoffTime || "12:30";
+
+      const closedList = db.closedNumbers || [];
+      const closedMap = {};
+      closedList.forEach((c) => { closedMap[c.number] = c.reason; });
+
+      const pClosedEl = document.getElementById("playerClosedList");
+      pClosedEl.innerHTML = closedList.length
+        ? closedList.map((c) => `<span class="closed-chip">${c.number}</span>`).join("")
+        : `<span style="font-size:12px; color:#64748b;">ပိတ်ကွက် မရှိပါ။</span>`;
+
+      const aClosedEl = document.getElementById("adminClosedChips");
+      aClosedEl.innerHTML = closedList.map((c) => `
+        <span class="closed-chip">
+          ${c.number}
+          <button type="button" class="danger" style="padding:1px 5px; font-size:11px;" onclick="removeClosedNumber('${c.number}')">✕</button>
+        </span>
+      `).join("");
+
+      const totals = computeRoundTotals(db, db.currentRound);
+      const overList = [];
+      Object.keys(totals).sort().forEach((num) => {
+        const amt = totals[num];
+        if (amt > breakLimit) {
+          overList.push({ number: num, amount: amt, excess: amt - breakLimit });
+        }
+      });
+
+      const overEl = document.getElementById("overBreakList");
+      overEl.innerHTML = overList.length
+        ? overList.map((o) => `<div class="over-item">${o.number}: ${fmtNum(o.amount)} (ပို +${fmtNum(o.excess)})</div>`).join("")
+        : `<div style="font-size:13px; color:#64748b;">ဘရိတ်ကျော် ငွေပိုနေသည့် ဂဏန်း မရှိပါ။</div>`;
+
+      const sel = document.getElementById("adminTargetPlayer");
+      const tbody = document.getElementById("adminPlayersBody");
+      const players = db.players || [];
+      sel.innerHTML = players.map((p) => `<option value="${p.phone}">${p.name} (${p.phone})</option>`).join("");
+      tbody.innerHTML = players.map((p) => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.phone}</td>
+          <td>${p.password}</td>
+          <td>${p.active === false ? "Disabled" : "Active"}</td>
+          <td><button class="danger" style="padding:4px 8px;" onclick="deletePlayer('${p.phone}')">ဖျက်မည်</button></td>
+        </tr>
+      `).join("");
+
+      renderNumberBlocks(document.getElementById("grid000_499"), 0, 499, totals, closedMap, breakLimit);
+      renderNumberBlocks(document.getElementById("grid500_999"), 500, 999, totals, closedMap, breakLimit);
+      renderPlayerVouchers();
+      renderAdminVouchers();
+      renderPastRounds();
+      updateCountdown();
+    }
+
+    (function init() {
+      if (sessionStorage.getItem("admin_auth_3d") === "1") {
+        STATE.isAdmin = true;
+      }
+      const savedPlayer = sessionStorage.getItem("player_sess_3d");
+      if (savedPlayer) {
+        try { STATE.playerSession = JSON.parse(savedPlayer); } catch (e) { STATE.playerSession = null; }
+      }
+      if (STATE.fbCfg && STATE.fbCfg.dbUrl) {
+        document.getElementById("fbUrlInput").value = STATE.fbCfg.dbUrl;
+      }
+      updateDbBadge();
+      applyModeVisibility();
+      if (STATE.playerSession) renderPlayerLoggedIn();
+      refreshAll();
+      if (isCloudEnabled()) {
+        syncFromCloud(false);
+        setInterval(() => syncFromCloud(false), 15000);
+      }
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
